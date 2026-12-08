@@ -26,27 +26,27 @@ public class TrippleStructures extends JavaPlugin implements CommandExecutor {
         if (!sender.hasPermission("tripplestructures.admin")) return true;
 
         World w = Bukkit.getWorld("world");
-        if (w == null) {
-            sender.sendMessage(Component.text("§cМир 'world' не найден!"));
+        World end = Bukkit.getWorld("world_the_end");
+        if (w == null || end == null) {
+            sender.sendMessage(Component.text("§cМир 'world' или 'world_the_end' не найден!"));
             return true;
         }
 
-        // 1. Генерация Старой лесопилки (сундук строго на x: 1500, y: 70, z: -1500)
+        // 1. Генерация Старой лесопилки в обычном мире (x: 1500, y: 70, z: -1500)
         buildSawmill(w, 1500, 70, -1500);
-        sender.sendMessage(Component.text("§a✔ «Старая лесопилка» построена на X: 1500, Y: 70, Z: -1500"));
+        sender.sendMessage(Component.text("§a✔ «Старая лесопилка» построена в мире world! Сундук: 1500, 70, -1500"));
 
-        // 2. Генерация Небесного Ковчега (якорь строго на x: 2000, y: 315, z: -2000 + 3 сундука)
+        // 2. Генерация Небесного Ковчега в Энде (x: 2000, y: 315, z: -2000)
         buildSkyArk(end, 2000, 315, -2000);
-        sender.sendMessage(Component.text("§b✔ «Небесный Ковчег» появлился в энде на X: 2000, Y: 315, Z: -2000"));
+        sender.sendMessage(Component.text("§b✔ «Небесный Ковчег» построен в мире world_the_end! Якорь: 2000, 315, -2000"));
 
         if (sender instanceof Player p) {
-            p.sendMessage(Component.text("§eПодсказка: телепортируйтесь на §f/tp 1500 72 -1500 §eили §f/tp 2000 317 -2000 §eдля осмотра и привата WorldGuard!"));
+            p.sendMessage(Component.text("§eЛесопилка: §f/tp 1500 72 -1500 §8| §eКовчег: §f/mv tp world_the_end §eи §f/tp 2000 317 -2000"));
         }
         return true;
     }
 
     private void buildSawmill(World w, int cx, int cy, int cz) {
-        // Расчистка воздуха и заливка площадки вокруг (cy - 1 — уровень пола)
         for (int dx = -10; dx <= 10; dx++) {
             for (int dz = -10; dz <= 10; dz++) {
                 double dist = Math.hypot(dx, dz);
@@ -54,7 +54,6 @@ public class TrippleStructures extends JavaPlugin implements CommandExecutor {
                     for (int dy = 0; dy <= 10; dy++) {
                         w.getBlockAt(cx + dx, cy + dy, cz + dz).setType(Material.AIR);
                     }
-                    // Подложка под пол на случай оврага
                     for (int dy = -4; dy <= -2; dy++) {
                         w.getBlockAt(cx + dx, cy + dy, cz + dz).setType(Material.DIRT);
                     }
@@ -66,7 +65,6 @@ public class TrippleStructures extends JavaPlugin implements CommandExecutor {
             }
         }
 
-        // Опорные столбы навеса лесопилки (13x11)
         int[] px = {-6, 0, 6};
         int[] pz = {-5, 5};
         for (int x : px) {
@@ -78,7 +76,6 @@ public class TrippleStructures extends JavaPlugin implements CommandExecutor {
             }
         }
 
-        // Задняя и боковая стенка с окнами-оградами
         for (int dx = -5; dx <= 5; dx++) {
             if (dx == 0) continue;
             w.getBlockAt(cx + dx, cy, cz - 5).setType(Material.SPRUCE_PLANKS);
@@ -91,7 +88,6 @@ public class TrippleStructures extends JavaPlugin implements CommandExecutor {
             w.getBlockAt(cx - 6, cy + 3, cz + dz).setType(Material.SPRUCE_PLANKS);
         }
 
-        // Двускатная крыша над лесопилкой
         for (int dz = -6; dz <= 6; dz++) {
             int roofH = 6 - Math.abs(dz) / 2;
             Material roofMat = (Math.abs(dz) % 2 == 0) ? Material.SPRUCE_SLAB : Material.DARK_OAK_SLAB;
@@ -100,7 +96,6 @@ public class TrippleStructures extends JavaPlugin implements CommandExecutor {
             }
         }
 
-        // Стол распила с циркулярной пилой (сбоку от центра)
         for (int dx = -4; dx <= -2; dx++) {
             w.getBlockAt(cx + dx, cy, cz + 2).setType(Material.OAK_PLANKS);
             Block log = w.getBlockAt(cx + dx, cy + 1, cz + 2);
@@ -112,7 +107,6 @@ public class TrippleStructures extends JavaPlugin implements CommandExecutor {
         }
         w.getBlockAt(cx - 3, cy + 1, cz + 2).setType(Material.STONECUTTER);
 
-        // Штабеля брёвен справа
         for (int dz = -2; dz <= 1; dz++) {
             for (int i = 0; i < 3; i++) {
                 Block b = w.getBlockAt(cx + 3 + i, cy, cz + dz);
@@ -126,26 +120,21 @@ public class TrippleStructures extends JavaPlugin implements CommandExecutor {
             }
         }
 
-        // Подиум и главный одинарный сундук ивента строго на (cx, cy, cz)
         w.getBlockAt(cx, cy - 1, cz).setType(Material.CHISELED_STONE_BRICKS);
         w.getBlockAt(cx, cy, cz).setType(Material.CHEST);
     }
 
     private void buildSkyArk(World w, int cx, int cy, int cz) {
-        // Парящий корпус Небесного Ковчега (длина 25 по Z, ширина 13 по X)
         for (int dz = -12; dz <= 12; dz++) {
             int halfW = Math.max(1, 6 - (int) (Math.pow(dz, 2) / 28.0));
             for (int dx = -halfW; dx <= halfW; dx++) {
-                // Киль и днище корабля
                 w.getBlockAt(cx + dx, cy - 3, cz + dz).setType(Material.DARK_OAK_PLANKS);
                 w.getBlockAt(cx + dx, cy - 2, cz + dz).setType(Material.SPRUCE_PLANKS);
-                // Палуба на уровне (cy - 1)
                 Material deck = (Math.abs(dx) == halfW || Math.abs(dz) == 12)
                         ? Material.GOLD_BLOCK
                         : (rnd.nextInt(5) == 0 ? Material.STRIPPED_WARPED_HYPHAE : Material.WARPED_PLANKS);
                 w.getBlockAt(cx + dx, cy - 1, cz + dz).setType(deck);
 
-                // Борта палубы
                 if (Math.abs(dx) == halfW || Math.abs(dz) == 12) {
                     w.getBlockAt(cx + dx, cy, cz + dz).setType(Material.DARK_OAK_FENCE);
                     if (Math.abs(dz) % 4 == 0) {
@@ -155,12 +144,10 @@ public class TrippleStructures extends JavaPlugin implements CommandExecutor {
             }
         }
 
-        // Носовой бушприт корабля
         for (int i = 1; i <= 5; i++) {
             w.getBlockAt(cx, cy - 1 + i / 2, cz + 12 + i).setType(Material.DARK_OAK_LOG);
         }
 
-        // Центральная мачта и парус из бирюзовой и белой шерсти
         for (int y = 0; y <= 12; y++) {
             w.getBlockAt(cx, cy + y, cz - 4).setType(Material.SPRUCE_LOG);
         }
@@ -171,11 +158,9 @@ public class TrippleStructures extends JavaPlugin implements CommandExecutor {
             }
         }
 
-        // Центральный алтарь с Якорем возрождения строго на (cx, cy, cz)
         w.getBlockAt(cx, cy - 1, cz).setType(Material.CRYING_OBSIDIAN);
         w.getBlockAt(cx, cy, cz).setType(Material.RESPAWN_ANCHOR);
 
-        // 3 одинарных сундука строго по смещениям из конфига: (2,0,0), (-2,0,0), (0,0,2)
         w.getBlockAt(cx + 2, cy, cz).setType(Material.CHEST);
         w.getBlockAt(cx - 2, cy, cz).setType(Material.CHEST);
         w.getBlockAt(cx, cy, cz + 2).setType(Material.CHEST);
