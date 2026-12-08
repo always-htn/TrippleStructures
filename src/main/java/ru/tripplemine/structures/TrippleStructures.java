@@ -33,11 +33,11 @@ public class TrippleStructures extends JavaPlugin implements CommandExecutor {
 
         // 1. Генерация Старой лесопилки (сундук строго на x: 1500, y: 70, z: -1500)
         buildSawmill(w, 1500, 70, -1500);
-        sender.sendMessage(Component.text("§a✔ «Старая лесопилка» построена! Сундук на X: 1500, Y: 70, Z: -1500"));
+        sender.sendMessage(Component.text("§a✔ «Старая лесопилка» построена на X: 1500, Y: 70, Z: -1500"));
 
         // 2. Генерация Небесного Ковчега (якорь строго на x: 2000, y: 315, z: -2000 + 3 сундука)
-        buildSkyArk(w, 2000, 315, -2000);
-        sender.sendMessage(Component.text("§b✔ «Небесный Ковчег» построен! Якорь на X: 2000, Y: 315, Z: -2000"));
+        buildSkyArk(end, 2000, 315, -2000);
+        sender.sendMessage(Component.text("§b✔ «Небесный Ковчег» появлился в энде на X: 2000, Y: 315, Z: -2000"));
 
         if (sender instanceof Player p) {
             p.sendMessage(Component.text("§eПодсказка: телепортируйтесь на §f/tp 1500 72 -1500 §eили §f/tp 2000 317 -2000 §eдля осмотра и привата WorldGuard!"));
