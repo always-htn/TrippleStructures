@@ -1,0 +1,9 @@
+name: TrippleStructures
+version: 1.0
+main: ru.tripplemine.structures.TrippleStructures
+api-version: '1.21'
+author: TrippleMine
+commands:
+  buildstructures:
+    description: Построить Старую лесопилку и Небесный Ковчег по координатам
+    permission: tripplestructures.admin
